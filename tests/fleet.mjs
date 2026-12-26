@@ -36,8 +36,8 @@ try {
   page.on("console", msg => { if (msg.type() === "error") errors.push(msg.text()); });
   build(hosts, ...histories);
   await page.goto(pathToFileURL(output).href);
-  const rows = page.locator("tbody tr");
-  const visible = page.locator("tbody tr:visible");
+  const rows = page.locator("tbody tr[data-key]");
+  const visible = page.locator("tbody tr[data-key]:visible");
   const query = page.getByRole("searchbox");
   const clear = page.locator("#clear");
   const captured = read(hosts).hosts;
@@ -59,7 +59,7 @@ try {
     const geometry = () => page.evaluate(() => {
       const ids = [...document.querySelectorAll("[id]")].map(el => el.id);
       return [document.documentElement.scrollWidth <= innerWidth, ids.length === new Set(ids).size,
-        ...[...document.querySelectorAll("button,input")].map(el => el.getBoundingClientRect().x)];
+        ...[...document.querySelectorAll(".toolbar button, footer button, input")].map(el => el.getBoundingClientRect().x)];
     });
     const initial = await geometry();
     assert.deepEqual(initial.slice(0,2), [true,true]);
@@ -88,12 +88,29 @@ try {
   build(sample);
   await page.reload();
   assert.equal(await page.locator("img").count(), 0);
-  assert.equal(await rows.first().locator("summary").textContent(), extra[0].name);
-  assert.deepEqual(await rows.locator(".badge").allTextContents(),
-    extra.map(host => statusFor({...host, freshness: host.freshness.state}, host.lastReceivedAtMs).label));
-  assert.equal(await visible.count(), 10);
+  assert.equal(await page.locator('[data-key="demo-0"] summary').textContent(), extra[0].name);
+  for (const host of extra) {
+    const badge = page.locator(`[data-key="${host.hostId}"] .badge`);
+    assert.equal(await badge.textContent(), statusFor({...host, freshness: host.freshness.state}, host.lastReceivedAtMs).label);
+  }
+  assert.equal(await visible.count(), 12);
+  assert.equal(await page.locator("#next").isDisabled(), true);
+  const online = extra.map(host => ({...host, freshness: {state: "reporting"}, online:true, revoked:false, retired:undefined}));
+  online.push({...online[0], hostId:"vm", name:"virtual", guestOf:"demo-0"});
+  writeFileSync(sample, JSON.stringify({hosts:[...online, {...extra[0], hostId:"away"}]}));
+  build(sample);
+  await page.reload();
+  assert.equal(await visible.count(), 11);
+  assert.equal(await visible.last().getAttribute("data-key"), "away");
+  await page.getByRole("button", {name:"Guests (1)"}).click();
+  assert.equal(await visible.nth(1).getAttribute("data-key"), "vm");
+  await query.fill("virtual");
+  assert.equal(await visible.count(), 1);
+  assert.equal(await visible.first().getAttribute("data-key"), "vm");
+  await clear.click();
   await page.locator("#next").click();
-  assert.equal(await visible.count(), 2);
+  assert.equal(await visible.count(), 3);
+  assert.equal(await visible.last().getAttribute("data-key"), "away");
   await query.fill("demo-2");
   assert.equal(await visible.count(), 1);
   assert.equal(await page.locator("#prev").isDisabled(), true);

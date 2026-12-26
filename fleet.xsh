@@ -17,6 +17,7 @@ pure chart(row: stats.Row, points: List[view.Reading], title: Str) -> Result[Str
 
 pure render(row: stats.Row) -> Result[Str, Error] {
   let id = view.escape(row.id)
+  let parent = view.escape(row.parent ?? "")
   let name = view.escape(row.name)
   let status = f"{row.status}"
   let latest = if row.samples.is_empty() { null } else { row.samples[-1] }
@@ -30,8 +31,8 @@ pure render(row: stats.Row) -> Result[Str, Error] {
   let memory_text = view.number(memory, "%")?
   let load_text = view.number(load, "")?
   Ok(f"""
-    <tr data-group="{status}" data-key="{id}" data-name="{name}">
-      <th scope="row"><details><summary>{name}</summary><small>{processor} · {row.samples.len()} samples</small><code>{id}</code></details></th>
+    <tr data-group="{status}" data-key="{id}" data-name="{name}" data-parent="{parent}">
+      <th scope="row"><details><summary>{name}</summary><small>{processor} · {row.samples.len()} samples</small><code>{id}</code></details><button type="button" aria-expanded="false" hidden></button></th>
       <td><span class="badge">{status}</span></td>
       <td><strong>{cpu_text}</strong>{cpu_line}</td>
       <td><strong>{memory_text}</strong>{memory_line}</td>
@@ -70,7 +71,8 @@ cli main(output: Path, hosts: Path, ...summaries: List[Path]) {
     <div class="frame" tabindex="0" role="region" aria-label="Host readings">
     <table aria-label="Fleet hosts"><thead><tr><th aria-sort="none"><button class="sort" id="sort">Host ↕</button></th>
     <th>Status</th><th>CPU</th><th>Memory</th><th>Load · 1m</th></tr></thead>
-    <tbody>{content}</tbody></table></div>
+    <tbody>{content}</tbody>
+    <tbody aria-label="Hosts not reporting" hidden><tr><th colspan="5">Hosts not reporting</th></tr></tbody></table></div>
     <footer><output aria-live="polite"></output><button id="clear">Clear filters</button>
     <button id="prev">Previous</button><button id="next">Next</button></footer>
     </main><script>{script}</script></body></html>

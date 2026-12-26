@@ -36,7 +36,7 @@ type History = {hostId: Str, kind: SeriesKind, range: Window, fromMs: Int, toMs:
 ## Time and utilization values for one plotted sample.
 export type Sample = {at: Int, cpu: Float?, memory: Float, load: Float}
 ## Only fields used by the view cross the browser boundary.
-export type Row = {id: Str, name: Str, status: HostStatus, samples: List[Sample], cores: Int?, step: Int?, start: Int?, end: Int?}
+export type Row = {id: Str, parent: Str?, name: Str, status: HostStatus, samples: List[Sample], cores: Int?, step: Int?, start: Int?, end: Int?}
 
 pure status(host: Host) -> HostStatus {
   if host.retired != null { return .Retired }
@@ -81,7 +81,7 @@ pure row(host: Host, series: History?) -> Result[Row, Error] {
       cores = p.cpuCount
     }
   }
-  Ok(Row(id: host.hostId, name: host.name, status: status(host), samples:, cores:, step:, start:, end:))
+  Ok(Row(id: host.hostId, parent: host.guestOf, name: host.name, status: status(host), samples:, cores:, step:, start:, end:))
 }
 
 ## Join by host identity. A missing series stays unavailable.

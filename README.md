@@ -4,7 +4,10 @@ Build an interactive Stats Fleet snapshot from the existing host list and
 one-hour telemetry captures. XSH validates the input, joins by host ID,
 computes status and usage, and renders HTML and SVG. Open the result offline.
 A small [DOM adapter](src/table.js) handles multi-status filtering, name and
-ID search, name sort and ten-row pages. Browser interaction is still
+ID search, name sort and pages of ten reporting hosts. Expand a host to
+see its online guests. A guest whose parent is filtered out appears on
+its own. Grouping is one level deep. Hosts that are not reporting stay
+visible below the current page when they match the filters. Browser interaction is still
 handwritten JavaScript. There is no browser compiler yet.
 
 ## Render the Stats captures

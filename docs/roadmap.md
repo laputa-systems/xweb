@@ -4,8 +4,8 @@ Work on the Stats vertical slice during XSH stabilization. Follow the
 [Fleet Creed](https://github.com/laputa-systems/stuff/blob/main/docs/charter.md).
 Keep the current Stats frontend and its browser journeys as the reference.
 
-1. **Fleet snapshot.** The first slice uses real captures. Extend the
-   comparison to host grouping, missing and partial telemetry, time ranges,
+1. **Fleet snapshot.** The first slice uses real captures and groups
+   online guests under their hosts. Extend the comparison to missing and partial telemetry, time ranges,
    aligned gaps, sorting and focus restoration. Compare the same view and
    data against Stats for build time, bytes, browser memory and input latency.
 2. **Live Fleet.** Exercise a read-only replay endpoint before any live
