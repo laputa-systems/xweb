@@ -76,3 +76,37 @@ roadmap, and browser interaction remains handwritten JavaScript.
 ```sh
 STATS_ROOT="$STATS_ROOT" node tests/replay.mjs
 ```
+
+## Checked predicate and incremental history qualification
+
+The checked-browser experiment in XSH can export its verified Fleet predicate
+for a test. In an XSH checkout at `7f04206c66e534329b87361b007d23989d0586cd`,
+choose a nonexistent absolute output path and run:
+
+```sh
+export XSH_FLEET_PREDICATE_JS="$PWD/.work/tmp/fleet-checked.js"
+XSH_FLEET_PREDICATE_JS="$XSH_FLEET_PREDICATE_JS" cargo test -p xsh --lib checked_browser::fleet_filter -- --ignored
+```
+
+In XWeb, use the Stats `perf/sta-163` checkout at
+`d5010a2a91c78bde46a78627cb8e692c4a4f3495` and the XSH runtime named above:
+
+```sh
+STATS_ROOT=/path/to/stats-sta-163 node tests/checked-fleet.mjs
+```
+
+The test runs the generated expression in Chromium against native XSH and
+against the rendered Fleet controls using the local captures. It also runs the
+Stats candidate's real binary refresh server and client in memory with four
+synthetic hosts. It checks every refresh against a full read, including a gap,
+expiry, a late correction, a rebuilt minute, a 24-hour rollup and a fresh server
+instance on the same database. It reports Brotli-compressed and decoded response
+body bytes for four polls; headers and the initial load are excluded. The
+synthetic cadence is not the original production-host measurement and cannot
+close STA-163's visible-tab bandwidth gate. The generated predicate is not yet
+wired into the page. The browser test bypasses the page CSP only to inject the
+experimental expression; the shipped page keeps its normal CSP.
+
+Set `PLAYWRIGHT_ROOT` to the `cloudflare` directory of another Stats checkout
+if Playwright is installed there, and `CHROMIUM` if the browser is not at
+Playwright's default path.
