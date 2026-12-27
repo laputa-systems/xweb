@@ -12,17 +12,32 @@ Keep the current Stats frontend and its browser journeys as the reference.
    service. Validate responses at runtime, preserve the last good view on
    failure and ignore late responses after cancellation or navigation.
    Verify repeated mount and disposal releases every listener, timer and request.
-3. **Remove the handwritten browser adapter.** Use the existing XSH checker
-   and verified lowering to qualify a small JavaScript target against this
-   view. Keep host-only operations out of the browser. Check overflow, Unicode,
-   missing values and error propagation against XSH. Keep DOM updates local
-   and retain browser parity through the switch. Report compiler gaps to XSH.
+3. **Remove the handwritten browser adapter.** The page embeds a checked
+   predicate for status and text. The XSH test emitter still fixes the
+   signature and compiles a separate fixture. Next, compile the actual
+   predicate from a shared XSH module. Demand checked parameters, record
+   fields, lists and control flow from grouping and paging. Reject unsupported
+   operations and host effects before emitting JavaScript. Compare values,
+   Unicode, overflow and failures against XSH and Chromium on each step.
 4. **Reuse.** Run the dashboard async combobox fixtures, including repeated
    queries, failed searches and IME composition. Compare the same primitives
    on the Boss outbox with log delivery before and after acknowledgement.
 
-Keep XTS compatibility work independent. New language syntax, a generic
-framework and a production cutover each require a separate decision.
+## Application capabilities
+
+Use Solid 2 and Effect as independent references. Test each behavior on the
+same workload before moving its implementation out of the adapter.
+
+| Capability | First consumer and acceptance check |
+| --- | --- |
+| Typed HTML and direct DOM updates | Stats Fleet renders the same accessible names on first load and refresh. Unchanged rows retain focus, expansion and node identity. |
+| Fine-grained reactivity and transactions | Update a host and its guests together. Observe no intermediate totals or duplicate notifications. A failed update leaves the previous view intact. |
+| Asynchronous resources and cancellation | Replay late searches in the UI Dashboard combobox. The latest query wins, composition survives and disposal releases listeners, timers and requests. |
+| Structured concurrency and typed services | Cancel a Boss outbox operation during delivery. Its children finish cleanup, retries preserve acknowledgement and errors remain distinguishable. |
+| Schemas and RPC | Reject malformed Stats payloads on both sides of the boundary. Verify server authorization independently of browser types and exercise denial, timeout and retry. |
+
+Keep XTS compatibility independent. The port can progress during stabilization
+without new syntax. Production promotion still requires consumer qualification.
 
 ## Stats parity
 

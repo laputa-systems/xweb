@@ -1,0 +1,1 @@
+(p0,p1,p2,p3,p4) => (((p0.length === 0) || p0.includes(p1)) && (p2.toLowerCase().includes(p4) || p3.includes(p4)))

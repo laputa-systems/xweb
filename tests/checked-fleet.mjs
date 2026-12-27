@@ -47,23 +47,25 @@ try {
   writeFileSync(inputFile, JSON.stringify(inputs));
   const native = JSON.parse(execFileSync("xsh", ["tests/filter.xsh", "--", inputFile], {encoding:"utf8"}));
   browser = await chromium.launch({executablePath:process.env.CHROMIUM});
-  const page = await browser.newPage({bypassCSP:true});
-  await page.addScriptTag({content:`window.checkedPredicate = ${readFileSync(process.env.XSH_FLEET_PREDICATE_JS, "utf8")};`});
-  const actual = await page.evaluate(cases => cases.map(row => window.checkedPredicate(row.selected, row.group, row.name, row.key, row.text)), inputs);
-  assert.deepEqual(actual, native);
+  assert.deepEqual(readFileSync("src/visible.generated.js"), readFileSync(process.env.XSH_FLEET_PREDICATE_JS));
+  const page = await browser.newPage();
   const pageFile = join(dir, "fleet.html");
   execFileSync("xsh", ["fleet.xsh", "--", pageFile, hostsFile, ...summaries]);
   await page.goto(pathToFileURL(pageFile).href);
-  await page.addScriptTag({content:`window.checkedPredicate = ${readFileSync(process.env.XSH_FLEET_PREDICATE_JS, "utf8")};`});
+  const actual = await page.evaluate(cases => cases.map(row => matchesFleetRow(row.selected, row.group, row.name, row.key, row.text)), inputs);
+  assert.deepEqual(actual, native);
   await page.evaluate(() => { window.fleetRows = [...document.querySelectorAll("tbody tr[data-key]")].map(row => ({...row.dataset})); });
   const compareView = async () => {
-    const {expected, visible} = await page.evaluate(() => {
+    const {cases, visible} = await page.evaluate(() => {
       const text = document.querySelector("input").value.trim().toLowerCase();
       const selected = [...document.querySelectorAll("[data-filter][aria-pressed=true]")].map(button => button.dataset.filter);
-      const expected = window.fleetRows.filter(row => window.checkedPredicate(selected, row.group, row.name, row.key, text)).map(row => row.key).sort();
+      const cases = window.fleetRows.map(({group, name, key}) => ({selected, group, name, key, text}));
       const visible = [...document.querySelectorAll("tbody tr[data-key]")].filter(row => row.getClientRects().length).map(row => row.dataset.key).sort();
-      return {expected, visible};
+      return {cases, visible};
     });
+    writeFileSync(inputFile, JSON.stringify(cases));
+    const accepted = JSON.parse(execFileSync("xsh", ["tests/filter.xsh", "--", inputFile], {encoding:"utf8"}));
+    const expected = cases.filter((_, i) => accepted[i]).map(row => row.key).sort();
     assert.deepEqual(visible, expected);
   };
   await compareView();

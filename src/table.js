@@ -1,4 +1,3 @@
-"use strict";
 const root = document.querySelector("main");
 const size = Number(root.dataset.pageSize);
 const [body, away] = root.querySelectorAll("tbody");
@@ -13,9 +12,8 @@ let direction = 0;
 
 function update() {
   const text = search.value.trim().toLowerCase();
-  const selected = new Set(filters.filter(b => b.ariaPressed === "true").map(b => b.dataset.filter));
-  const matches = rows.filter(({dataset: d}) =>
-    (!selected.size || selected.has(d.group)) && (d.name.toLowerCase().includes(text) || d.key.includes(text)));
+  const selected = filters.filter(b => b.ariaPressed === "true").map(b => b.dataset.filter);
+  const matches = rows.filter(({dataset: d}) => matchesFleetRow(selected, d.group, d.name, d.key, text));
   const online = matches.filter(row => row.dataset.group === "online");
   const offline = matches.filter(row => row.dataset.group !== "online");
   const listed = new Map(online.map(row => [row.dataset.key, row]));

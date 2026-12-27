@@ -7,8 +7,9 @@ A small [DOM adapter](src/table.js) handles multi-status filtering, name and
 ID search, name sort and pages of ten reporting hosts. Expand a host to
 see its online guests. A guest whose parent is filtered out appears on
 its own. Grouping is one level deep. Hosts that are not reporting stay
-visible below the current page when they match the filters. Browser interaction is still
-handwritten JavaScript. There is no browser compiler yet.
+visible below the current page when they match the filters. The page uses
+[a generated predicate](src/visible.generated.js) for status and text matches.
+The adapter still owns the controls, grouping, sorting, paging and refresh.
 
 ## Render the Stats captures
 
@@ -79,8 +80,9 @@ STATS_ROOT="$STATS_ROOT" node tests/replay.mjs
 
 ## Checked predicate and incremental history qualification
 
-The checked-browser experiment in XSH can export its verified Fleet predicate
-for a test. In an XSH checkout at `7f04206c66e534329b87361b007d23989d0586cd`,
+The page embeds the checked-browser experiment's output and hashes the whole
+script for its content security policy. To reproduce the checked-in expression
+in an XSH checkout at `7f04206c66e534329b87361b007d23989d0586cd`,
 choose a nonexistent absolute output path and run:
 
 ```sh
@@ -95,17 +97,19 @@ In XWeb, use the Stats `perf/sta-163` checkout at
 STATS_ROOT=/path/to/stats-sta-163 node tests/checked-fleet.mjs
 ```
 
-The test runs the generated expression in Chromium against native XSH and
-against the rendered Fleet controls using the local captures. It also runs the
+The test compares the emitted bytes to `src/visible.generated.js`, opens the
+rendered page with its normal content security policy, and checks the
+predicate and the controls against [native XSH](tests/filter.xsh). The compiler
+currently builds its own fixture. When changing it, update the native cases,
+copy the new output into `src/visible.generated.js` and repeat the comparison.
+The test also runs the
 Stats candidate's real binary refresh server and client in memory with four
 synthetic hosts. It checks every refresh against a full read, including a gap,
 expiry, a late correction, a rebuilt minute, a 24-hour rollup and a fresh server
 instance on the same database. It reports Brotli-compressed and decoded response
 body bytes for four polls; headers and the initial load are excluded. The
 synthetic cadence is not the original production-host measurement and cannot
-close STA-163's visible-tab bandwidth gate. The generated predicate is not yet
-wired into the page. The browser test bypasses the page CSP only to inject the
-experimental expression; the shipped page keeps its normal CSP.
+close STA-163's visible-tab bandwidth gate.
 
 Set `PLAYWRIGHT_ROOT` to the `cloudflare` directory of another Stats checkout
 if Playwright is installed there, and `CHROMIUM` if the browser is not at

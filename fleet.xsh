@@ -55,7 +55,9 @@ cli main(output: Path, hosts: Path, replay: Str = "", ...summaries: List[Path]) 
   for row in rows { body += [render(row)?] }
   let content = body.join("\n")
   let css = p"src/fleet.css".read_text()?
-  let script = p"src/table.js".read_text()?
+  let predicate = p"src/visible.generated.js".read_text()?
+  let adapter = p"src/table.js".read_text()?
+  let script = f"\"use strict\";\nconst matchesFleetRow = {predicate};\n{adapter}"
   let styles = bytes.from_text(css).sha256().base64()
   let code = bytes.from_text(script).sha256().base64()
   output.write_atomic(f"""
