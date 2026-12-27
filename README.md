@@ -34,7 +34,7 @@ The first input is the JSON response shape of `/api/v1/hosts`. Additional
 inputs are raw one-hour summary files, at most one per known host. The
 renderer rejects unknown identities and malformed readings before replacing
 the output. Use a separate output path. Treat generated pages as private
-telemetry. This pilot makes no network requests or changes to Stats.
+telemetry. The default snapshot makes no network requests or changes to Stats.
 
 ## Verify
 
@@ -50,3 +50,29 @@ functions. It exercises real captures and synthetic pagination, missing
 data and hostile text in an offline browser.
 
 See the [roadmap](docs/roadmap.md) for the next browser boundary.
+
+## Replay projected captures
+
+The snapshot can poll a same-origin static replay file every 15 seconds. Generate
+both files from local captures, serve their directory with a local HTTP server,
+and open the page through that server:
+
+```sh
+xsh fleet.xsh -- .work/tmp/fleet.html "$captures/threadripper/hosts.json" "$captures"/*/summary-1h.json --replay /fleet.json
+xsh src/replay.xsh -- "$captures/threadripper/hosts.json" "$captures"/*/summary-1h.json > .work/tmp/fleet.next.json
+mv .work/tmp/fleet.next.json .work/tmp/fleet.json
+```
+
+Replace `fleet.json` with another projection to replay an update. XSH validates
+the original capture and supplies display records; the browser validates each
+response before applying it. Failed or superseded requests leave the last good
+view in place. The page stops its polling on navigation. The file contains
+telemetry and must be served only on a trusted local interface.
+
+The replay currently sends a complete display projection on every poll. It
+is not yet the incremental history protocol or transfer comparison in the
+roadmap, and browser interaction remains handwritten JavaScript.
+
+```sh
+STATS_ROOT="$STATS_ROOT" node tests/replay.mjs
+```

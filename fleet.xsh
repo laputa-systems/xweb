@@ -41,15 +41,15 @@ pure render(row: stats.Row) -> Result[Str, Error] {
     """)
 }
 
-cli main(output: Path, hosts: Path, ...summaries: List[Path]) {
+cli main(output: Path, hosts: Path, replay: Str = "", ...summaries: List[Path]) {
   var inputs: List[Str] = []
   for file in summaries { inputs += [file.read_text()?] }
   let rows = stats.project(hosts.read_text()?, inputs)?
   var filters = ""
-  let choices: List[stats.HostStatus] = [.Online, .Stale, .Offline, .Unknown, .Empty, .Revoked]
+  let choices: List[stats.HostStatus] = [.Online, .Stale, .Offline, .Unknown, .Empty, .Revoked, .Retired]
   for label in choices {
     let count = [r for r in rows if r.status == label].len()
-    if count > 0 or label == .Revoked or label == .Online { filters += button(f"{label}", count) }
+    filters += button(f"{label}", count)
   }
   var body: List[Str] = []
   for row in rows { body += [render(row)?] }
@@ -61,9 +61,9 @@ cli main(output: Path, hosts: Path, ...summaries: List[Path]) {
   output.write_atomic(f"""
     <!doctype html>
     <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-{styles}'; script-src 'sha256-{code}'; base-uri 'none'; form-action 'none'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'self'; style-src 'sha256-{styles}'; script-src 'sha256-{code}'; base-uri 'none'; form-action 'none'">
     <title>Stats · Fleet</title><style>{css}</style></head>
-    <body><main data-page-size="10">
+    <body><main data-page-size="10" data-replay="{view.escape(replay)}">
     <header><span>STATS / HOSTS</span><span>CAPTURE · 1 HOUR</span></header>
     <div><h1>Fleet</h1><p>Latest readings and one-hour trends. Gaps indicate missing observations.</p></div>
     <div class="toolbar"><div role="group" aria-label="Filter by status">{filters}</div>
