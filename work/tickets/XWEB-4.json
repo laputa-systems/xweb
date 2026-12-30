@@ -1,0 +1,27 @@
+{
+  "kind": "ticket",
+  "version": 2,
+  "ref": {
+    "repo": "laputa-systems/xweb",
+    "id": "XWEB-4"
+  },
+  "title": "Reuse the primitives in the combobox and the Boss outbox",
+  "priority": "P3",
+  "state": "open",
+  "problem": "One view does not show that the primitives are reusable.",
+  "recommendation": "Run the dashboard async combobox fixtures, then compare the same primitives on the Boss outbox. A generic framework is out of scope.",
+  "done_when": [
+    "The combobox fixtures pass, including repeated queries, failed searches and IME composition.",
+    "The Boss outbox comparison covers log delivery before and after acknowledgement."
+  ],
+  "scope": [
+    "src",
+    "tests"
+  ],
+  "depends_on": [
+    {
+      "repo": "laputa-systems/xweb",
+      "id": "XWEB-3"
+    }
+  ]
+}
