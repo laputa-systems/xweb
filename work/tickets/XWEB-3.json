@@ -1,0 +1,29 @@
+{
+  "kind": "ticket",
+  "version": 2,
+  "ref": {
+    "repo": "laputa-systems/xweb",
+    "id": "XWEB-3"
+  },
+  "title": "Replace the handwritten browser adapter with lowered XSH",
+  "priority": "P2",
+  "state": "open",
+  "problem": "src/table.js is handwritten JavaScript. The goal is a view written in XSH and lowered to a small JavaScript target.",
+  "recommendation": "Use the existing XSH checker and verified lowering. Report compiler gaps to XSH. New language syntax needs a separate decision.",
+  "done_when": [
+    "The view runs from lowered XSH, and src/table.js is gone.",
+    "Overflow, Unicode, missing values and error propagation match XSH.",
+    "Host-only operations are refused in the browser target.",
+    "The browser journeys pass unchanged."
+  ],
+  "scope": [
+    "src",
+    "tests"
+  ],
+  "depends_on": [
+    {
+      "repo": "laputa-systems/xweb",
+      "id": "XWEB-1"
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "kind": "ticket",
+  "version": 2,
+  "ref": {
+    "repo": "laputa-systems/xweb",
+    "id": "XWEB-2"
+  },
+  "title": "Show live fleet data through a read-only replay endpoint",
+  "priority": "P2",
+  "state": "open",
+  "problem": "XWeb renders an offline snapshot only. Live refresh must not download whole histories again, the fault Stats tracked as STA-163.",
+  "recommendation": "Use a replay endpoint before any live service. docs/roadmap.md has the polling workload and the byte target.",
+  "done_when": [
+    "Responses are validated at runtime, and a failure keeps the last good view.",
+    "Late responses after cancellation or navigation are ignored.",
+    "Repeated mount and disposal releases every listener, timer and request.",
+    "Idle polls carry no history body, and refresh traffic is at most half the reported 290 KB per minute."
+  ],
+  "scope": [
+    "src",
+    "tests"
+  ],
+  "depends_on": [
+    {
+      "repo": "laputa-systems/xweb",
+      "id": "XWEB-1"
+    }
+  ]
+}

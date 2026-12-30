@@ -1,0 +1,22 @@
+{
+  "kind": "ticket",
+  "version": 2,
+  "ref": {
+    "repo": "laputa-systems/xweb",
+    "id": "XWEB-1"
+  },
+  "title": "Finish the offline fleet snapshot comparison",
+  "priority": "P2",
+  "state": "open",
+  "problem": "The first slice groups online guests under their hosts from real captures. It does not cover missing or partial telemetry, time ranges, aligned gaps, sorting or focus restoration. Branch feat/checked-fleet has three unmerged commits for this and for XWEB-3.",
+  "recommendation": "Start from feat/checked-fleet. Replay the same hosts, ranges and compression settings as the pinned Stats revision in docs/roadmap.md.",
+  "done_when": [
+    "The view handles missing and partial telemetry, time ranges, aligned gaps, sorting and focus restoration.",
+    "Build time, bytes, browser memory and input latency are compared with Stats on the same view and data."
+  ],
+  "scope": [
+    "fleet.xsh",
+    "src",
+    "tests"
+  ]
+}
